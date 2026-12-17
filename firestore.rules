@@ -1,0 +1,48 @@
+rules_version = '2';
+// Gestão Multiclientes
+// Perfis: admin (vê tudo, envia bases, cadastra usuários) · time (vê toda a Gestão Cliente e, na Gestão Time, só os próprios números).
+// O perfil de cada e-mail fica em usuarios/{email}: { perfil: 'admin' | 'time', chave: 'gabrielle' | 'maike' | 'larice', ativo: true }.
+// Os e-mails master abaixo são sempre admin — mantenha igual à lista "masters" do arquivo js/config.js.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function logado()    { return request.auth != null && request.auth.token.email != null; }
+    function email()     { return request.auth.token.email.lower(); }
+    function master()    { return logado() && email() in ['hannah.frotalegal@gmail.com']; }
+    function temPerfil() { return logado() && exists(/databases/$(database)/documents/usuarios/$(email())); }
+    function perfil()    { return get(/databases/$(database)/documents/usuarios/$(email())).data; }
+    function ativo()     { return master() || (temPerfil() && perfil().ativo == true); }
+    function isAdmin()   { return master() || (temPerfil() && perfil().ativo == true && perfil().perfil == 'admin'); }
+    function minhaChave(){ return temPerfil() && perfil().ativo == true ? perfil().get('chave', '') : ''; }
+
+    // Gestão Cliente (sem números individuais) e rankings anônimos: todo usuário ativo lê.
+    match /cliente/{mes}  { allow read: if ativo(); allow write: if isAdmin(); }
+    match /ranking/{id}   { allow read: if ativo(); allow write: if isAdmin(); }
+    match /config/{id}    { allow read: if ativo(); allow write: if isAdmin(); }
+
+    // Números individuais: só o admin ou a própria pessoa.
+    match /time/{id} {
+      allow get:   if isAdmin() || (ativo() && minhaChave() != '' && resource.data.chave == minhaChave());
+      allow list:  if isAdmin();
+      allow write: if isAdmin();
+    }
+    match /bh/{chave} {
+      allow get:   if isAdmin() || (ativo() && minhaChave() != '' && chave == minhaChave());
+      allow list:  if isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // Uso interno do admin (fotos de fechamento dos cadastros).
+    match /privado/{id} { allow read, write: if isAdmin(); }
+
+    // Cadastro de acessos: cada pessoa lê o próprio perfil; só admin lista e altera.
+    match /usuarios/{mail} {
+      allow get:   if isAdmin() || (logado() && mail == email());
+      allow list:  if isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // Todo o resto: bloqueado.
+    match /{document=**} { allow read, write: if false; }
+  }
+}

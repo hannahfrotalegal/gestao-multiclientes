@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestão Multiclientes</title>
+<link rel="stylesheet" href="css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+<!-- Login -->
+<section id="telaLogin" class="login" hidden>
+  <form id="formLogin" class="login-card">
+    <div class="marca"><span class="marca-ico">GM</span><div><b>Gestão Multiclientes</b><small>Frota Legal · Time e Clientes</small></div></div>
+    <label>E-mail<input id="lEmail" type="email" autocomplete="username" required></label>
+    <label id="lSenhaWrap">Senha<input id="lSenha" type="password" autocomplete="current-password"></label>
+    <label id="lDemoWrap" hidden>Entrar como (demonstração)
+      <select id="lDemo"><option value="admin">Hannah (admin)</option><option value="gabrielle">Gabrielle</option><option value="maike">Maike</option><option value="larice">Larice</option></select>
+    </label>
+    <button type="submit" class="btn primario">Entrar</button>
+    <button type="button" id="btnEsqueci" class="link">Esqueci a senha</button>
+    <p id="lMsg" class="msg"></p>
+  </form>
+</section>
+
+<!-- App -->
+<div id="app" hidden>
+  <header class="topo">
+    <div class="marca"><span class="marca-ico">GM</span><div><b>Gestão Multiclientes</b><small id="atualizadoEm"></small></div></div>
+    <nav class="abas" id="abas">
+      <button data-aba="cliente">Gestão Cliente</button>
+      <button data-aba="time">Gestão Time</button>
+      <button data-aba="admin" data-admin>Administração</button>
+    </nav>
+    <div class="usuario"><span id="uNome"></span><button id="btnSair" class="link claro">Sair</button></div>
+  </header>
+  <div class="subtopo">
+    <nav class="subabas" id="subabas"></nav>
+    <label class="periodo">Período <select id="selMes"></select></label>
+  </div>
+  <div id="filtros" class="filtros"></div>
+  <main id="conteudo"></main>
+  <div id="demoAviso" class="demo-aviso" hidden>Modo demonstração: nada é gravado. Cole a configuração do Firebase em <code>js/config.js</code>.</div>
+</div>
+
+<div id="tooltip" class="tooltip" hidden></div>
+
+<script src="js/config.js"></script>
+<script src="js/motor.js"></script>
+<script src="js/store.js"></script>
+<script src="js/dados.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
