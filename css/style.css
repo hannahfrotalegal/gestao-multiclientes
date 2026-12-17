@@ -113,3 +113,4 @@ main { padding: 16px 24px 40px; display: grid; gap: 16px; }
 .msg { color: var(--texto2); font-size: 13px; min-height: 18px; margin: 6px 0; }
 .erro { color: var(--rp); font-weight: 600; }
 .demo-aviso { position: fixed; bottom: 10px; right: 10px; background: #fff7e0; border: 1px solid #f0d58a; color: #7a5a00; padding: 8px 14px; border-radius: 8px; font-size: 12px; }
+.var { color: var(--texto3); font-size: 11px; margin-left: 4px; }

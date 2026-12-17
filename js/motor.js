@@ -247,7 +247,7 @@
         // cliente: grupo responsável (exports antigos) ou tag; grupo de cliente fora da lista (ex.: MELI) é ignorado
         const grupo = norm(l['grupo responsavel da conversa']);
         let cli = null;
-        if (grupo && !grupo.includes('multiclientes') && grupo !== '-') { cli = acha(grupo); if (!cli) { ignorados++; continue; } }
+        if (grupo && !grupo.includes('frota legal') && grupo !== '-') { /* grupo genérico (Frota Legal / Multiclientes) = cliente pela tag */ cli = acha(grupo); if (!cli) { ignorados++; continue; } }
         if (!cli) cli = acha(l['tags']);
         const mes = mesDe(t), c = C(mes, 'octa');
         const st = norm(l['status conversa']); const perdida = st.startsWith('perd') || st.includes('nao atend') || st.includes('abandon');

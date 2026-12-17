@@ -546,11 +546,14 @@
     const semanas = [...new Set(docs.flatMap(x => Object.keys(x.d.semanas || {})))].sort();
     const meses = [...new Set(docs.flatMap(x => Object.keys(x.d.meses || {})))].sort();
     const lblS = s => s.slice(8, 10) + '/' + s.slice(5, 7);
-    const linhas = docs.map(({ p, d }) => { const ms = meses.map(m => d.meses[m]); return [bolinha(COR_PESSOA[p.chave] || COR_OUTROS) + esc(S.admin ? p.nome : 'Você')].concat(meses.flatMap((m, i) => [hm(ms[i]), i && ms[i] != null && ms[i - 1] != null ? hm(ms[i] - ms[i - 1]) : '—'])); });
+    const varTxt = (d, i) => { const a = d.meses[meses[i]], b = i ? d.meses[meses[i - 1]] : null; return a != null && b != null ? `<small class="var">${hm(a - b)}</small>` : ''; };
+    const linhas = meses.map((m, i) => [mesLbl(m)].concat(docs.map(({ d }) => d.meses[m] == null ? '—' : hm(d.meses[m]) + ' ' + varTxt(d, i))));
     $('conteudo').innerHTML = `${painel('Evolução semanal do banco de horas', canvas('gSem', 300), '', 'saldo em cada domingo (hh:mm)')}
-      ${painel('Fechamento mensal', tabela(['Pessoa'].concat(meses.flatMap(m => [mesLbl(m), 'Variação'])), linhas), '', 'último dia útil do mês')}
-      ${painel('Saldo no fechamento por mês', canvas('gMes', 240))}`;
-    const fmtEixo = { ticks: { stepSize: 120, callback: v => hm(v) } };
+      ${painel('Fechamento mensal', tabela(['Mês'].concat(docs.map(({ p }) => bolinha(COR_PESSOA[p.chave] || COR_OUTROS) + esc(S.admin ? p.nome : 'Você'))), linhas), '', 'saldo no último dia útil do mês · em cinza, a variação sobre o mês anterior')}
+      ${painel('Saldo no fechamento por mês', canvas('gMes', 260))}`;
+    const todos = docs.flatMap(({ d }) => Object.values(d.semanas || {}).concat(Object.values(d.meses || {})));
+    const passo = Math.max(60, Math.ceil((Math.max(0, ...todos) - Math.min(0, ...todos)) / 8 / 60) * 60);
+    const fmtEixo = { ticks: { stepSize: passo, callback: v => hm(v) } };
     const tt = { callbacks: { label: c => ' ' + c.dataset.label + ': ' + hm(c.parsed.y) } };
     grafico('gSem', { type: 'line', options: { scales: { y: Object.assign({ beginAtZero: false, grid: { color: '#eef0f3' } }, fmtEixo) }, plugins: { tooltip: tt } }, data: { labels: semanas.map(lblS), datasets: docs.map(({ p, d }) => ({ label: S.admin ? p.nome : 'Você', data: semanas.map(s => d.semanas[s] == null ? null : d.semanas[s]), borderColor: COR_PESSOA[p.chave] || COR_OUTROS, spanGaps: false })) } });
     grafico('gMes', { type: 'bar', options: { scales: { y: Object.assign({ grid: { color: '#eef0f3' } }, fmtEixo) }, plugins: { tooltip: tt } }, data: { labels: meses.map(mesLbl), datasets: docs.map(({ p, d }) => ({ label: S.admin ? p.nome : 'Você', data: meses.map(m => d.meses[m] == null ? null : d.meses[m]), backgroundColor: COR_PESSOA[p.chave] || COR_OUTROS })) } });
